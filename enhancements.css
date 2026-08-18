@@ -1,0 +1,18 @@
+#project-picker { width: min(220px, 32vw); font: 600 .8rem system-ui, sans-serif; }
+.card-actions { display: flex; gap: 8px; }
+.card-actions button { padding: 0; border: 0; background: transparent; color: var(--muted); font: .72rem system-ui, sans-serif; cursor: pointer; }
+.chapter-list { display: grid; gap: 18px; }
+.chapter-card { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.chapter-card label + label { margin-top: 12px; }
+.word-count { padding: 9px 0; color: var(--ink); font: 600 .95rem system-ui, sans-serif; }
+.chapter-scenes { margin: 14px 0 0; color: var(--muted); font: .8rem system-ui, sans-serif; }
+.validation-list { display: grid; gap: 10px; margin-bottom: 24px; }
+.validation { padding: 13px 15px; background: #fffaf0; border-left: 4px solid var(--gold); font: .9rem system-ui, sans-serif; }
+.validation.high { border-left-color: var(--accent); }
+.validation.ok { border-left-color: var(--green); background: #f3faf4; }
+
+@media (max-width: 620px) {
+  #project-picker { width: 100%; order: -1; }
+  .compact-grid { grid-template-columns: 1fr; }
+  .card-actions { gap: 11px; }
+}

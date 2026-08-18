@@ -1,0 +1,15 @@
+# Editor and local workspace metadata
+.workbuddy/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal or generated story artifacts kept outside the public repository
+失忆的善良.html
+dobby-story.html
+失忆的善良-多比的圣诞起义.pdf
+generate_pdf.py

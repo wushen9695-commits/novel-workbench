@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小说工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="enhancements.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><p>LOCAL-FIRST NOVEL SYSTEM</p><h1>小说工作台</h1></div>
+    <nav aria-label="工作区">
+      <button class="nav active" data-view="north" type="button">01 北极星</button>
+      <button class="nav" data-view="people" type="button">02 人物引擎</button>
+      <button class="nav" data-view="structure" type="button">03 结构地图</button>
+      <button class="nav" data-view="scenes" type="button">04 场景引擎</button>
+      <button class="nav" data-view="chapters" type="button">05 章节写作</button>
+      <button class="nav" data-view="tension" type="button">06 悬念账本</button>
+      <button class="nav" data-view="revision" type="button">07 结构检查</button>
+    </nav>
+    <div class="side-actions">
+      <button id="new-project" type="button">新项目</button>
+      <button id="save-snapshot" type="button">创建快照</button>
+      <button id="restore-snapshot" type="button">恢复快照</button>
+      <button id="export-json" type="button">导出 JSON</button>
+      <label>导入 JSON<input id="import-json" type="file" accept="application/json"></label>
+    </div>
+  </aside>
+
+  <main>
+    <header class="project-bar">
+      <select id="project-picker" aria-label="当前项目"></select>
+      <input id="title" aria-label="作品名" maxlength="80" placeholder="未命名小说">
+      <span id="save-state" aria-live="polite">本地保存已启用</span>
+      <button id="export-md" class="primary" type="button">导出 Markdown</button>
+    </header>
+
+    <section id="north" class="view active">
+      <div class="heading"><p>01 / DIRECTION</p><h2>北极星</h2><span>先确定故事真正要解决的问题，后续模块只负责把它实现。</span></div>
+      <div class="form-grid two">
+        <label>一句话前提<textarea data-path="premise" rows="3" placeholder="当……发生时，一个……的主角必须……否则……"></textarea></label>
+        <label>高概念<textarea data-path="highConcept" rows="3" placeholder="X 遇见 Y，但有一个麻烦：……"></textarea></label>
+        <label>核心叙事问题<textarea data-path="storyQuestion" rows="3" placeholder="读者会一直想知道：……？"></textarea></label>
+        <label>主题陈述<textarea data-path="theme" rows="3" placeholder="不是“爱”，而是“一个……的人如何学会……”"></textarea></label>
+        <label>类型与读者<input data-path="genre" maxlength="120" placeholder="例如：都市悬疑 / 成人读者"></label>
+        <label>主视角与时态<input data-path="pov" maxlength="120" placeholder="例如：第三人称限知 / 过去时"></label>
+      </div>
+      <article class="rule"><strong>设计约束：</strong>每个场景至少应触碰“叙事问题、人物目标、主题”中的一项；否则它可能只是信息，不是剧情。</article>
+    </section>
+
+    <section id="people" class="view" hidden>
+      <div class="heading action-heading"><div><p>02 / CHARACTER</p><h2>人物引擎</h2><span>欲望推动行动，需求决定变化，恐惧制造阻力。</span></div><button id="add-person" class="primary" type="button">添加人物</button></div>
+      <div id="people-list" class="card-grid"></div><p id="no-people" class="empty">先添加主角，再添加能迫使他做选择的人。</p>
+    </section>
+
+    <section id="structure" class="view" hidden>
+      <div class="heading"><p>03 / STORY MAP</p><h2>结构地图</h2><span>15 节拍负责事件时间线；故事圈只检查主角如何改变。两者不强制逐点对应。</span></div>
+      <div class="act-legend"><span>第一幕：建立与越界</span><span>第二幕：试探、反转、坠落</span><span>第三幕：选择与新常态</span></div>
+      <div id="beats" class="beat-grid"></div>
+      <h3>主角故事圈</h3><div id="circle" class="circle-grid"></div>
+    </section>
+
+    <section id="scenes" class="view" hidden>
+      <div class="heading action-heading"><div><p>04 / SCENE ENGINE</p><h2>场景引擎</h2><span>行动：目标→冲突→灾难；消化：反应→困境→决定。</span></div><button id="add-scene" class="primary" type="button">添加场景</button></div>
+      <div id="scene-list" class="scene-list"></div><p id="no-scenes" class="empty">每个场景都应让局面产生不可忽略的变化。</p>
+    </section>
+
+    <section id="chapters" class="view" hidden>
+      <div class="heading action-heading"><div><p>05 / DRAFT</p><h2>章节写作</h2><span>把场景挂到章节，再在同一处完成提纲与正文草稿。</span></div><button id="add-chapter" class="primary" type="button">添加章节</button></div>
+      <div id="chapter-list" class="chapter-list"></div><p id="no-chapters" class="empty">先建立章节；场景可以随后关联到对应章节。</p>
+    </section>
+
+    <section id="tension" class="view" hidden>
+      <div class="heading action-heading"><div><p>06 / TENSION LEDGER</p><h2>悬念账本</h2><span>可选但建议使用：问题、伏笔、误导与揭示必须有去处。</span></div><button id="add-thread" class="primary" type="button">添加线索</button></div>
+      <div id="thread-list" class="card-grid"></div><p id="no-threads" class="empty">先从一个“读者想知道但还不知道”的问题开始。</p>
+    </section>
+
+    <section id="revision" class="view" hidden>
+      <div class="heading"><p>07 / VALIDATION</p><h2>结构检查与修订</h2><span>自动发现缺口，再由你判断它是否真是问题。</span></div>
+      <div id="validation-list" class="validation-list"></div>
+      <div class="check-grid" id="revision-list"></div>
+      <article class="rule"><strong>3X 收束：</strong>列出全部线索 → 验证每条线索的合理兑现 → 优化兑现方式是否足以满足读者。</article>
+    </section>
+  </main>
+
+  <template id="person-template"><article class="card person-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>姓名 / 角色<input data-field="name" maxlength="70" placeholder="例如：林澈 / 主角"></label><label>动机与愿望<textarea data-field="want" rows="2" placeholder="他为什么在乎？表面上想得到什么？"></textarea></label><label>内在需求与缺陷<textarea data-field="need" rows="2" placeholder="他真正需要学会什么？什么缺陷妨碍他？"></textarea></label><label>恐惧与压力<textarea data-field="fear" rows="2" placeholder="失去什么最可怕？谁会逼迫他？"></textarea></label><label>与主角的张力<textarea data-field="relation" rows="2" placeholder="盟友、镜像、对手、诱惑或阻力？"></textarea></label></article></template>
+  <template id="scene-template"><article class="scene-card"><div class="card-head"><span class="ordinal"></span><span class="card-actions"><button class="move-up" type="button">上移</button><button class="move-down" type="button">下移</button><button class="remove" type="button">删除</button></span></div><label>场景标题<input data-field="title" maxlength="90" placeholder="例如：雨夜里的交换"></label><div class="compact-grid"><label>章节<select data-field="chapter"></select></label><label>对应节拍<select data-field="beat"></select></label><label>故事圈<select data-field="circle"></select></label><label>电荷<select data-field="charge"><option value="">未标注</option><option value="+">正向：得到 / 靠近 / 希望</option><option value="-">负向：失去 / 疏离 / 危机</option></select></label></div><div class="scene-columns"><label>目标<textarea data-field="goal" rows="2"></textarea></label><label>冲突<textarea data-field="conflict" rows="2"></textarea></label><label>灾难 / 新局面<textarea data-field="disaster" rows="2"></textarea></label><label>反应 / 困境<textarea data-field="reaction" rows="2"></textarea></label><label>决定 / 下一个目标<textarea data-field="decision" rows="2"></textarea></label><label>章节尾钩<textarea data-field="hook" rows="2" placeholder="留给读者的未解问题"></textarea></label><label>出场人物<textarea data-field="characters" rows="2" placeholder="人物名，用逗号分隔"></textarea></label><label>时间 / 地点<textarea data-field="setting" rows="2" placeholder="例如：第 3 天 / 港口仓库"></textarea></label></div></article></template>
+  <template id="chapter-template"><article class="chapter-card"><div class="card-head"><span class="ordinal"></span><span class="card-actions"><button class="move-up" type="button">上移</button><button class="move-down" type="button">下移</button><button class="remove" type="button">删除</button></span></div><label>章节标题<input data-field="title" maxlength="90" placeholder="例如：第一章　雾港"></label><div class="compact-grid"><label>目标字数<input data-field="target" type="number" min="0" placeholder="3000"></label><label>当前字数<span class="word-count">0</span></label></div><label>章节目的<textarea data-field="purpose" rows="2" placeholder="这一章要改变什么、推进什么？"></textarea></label><label>正文草稿<textarea data-field="body" rows="12" placeholder="在这里开始写正文。"></textarea></label><p class="chapter-scenes"></p></article></template>
+  <template id="thread-template"><article class="card thread-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>线索 / 问题<textarea data-field="question" rows="2" placeholder="读者此刻想知道什么？"></textarea></label><div class="compact-grid"><label>类型<select data-field="type"><option>叙事问题</option><option>伏笔</option><option>误导</option><option>转折</option><option>逆转</option><option>高危时刻</option></select></label><label>状态<select data-field="status"><option>已埋设</option><option>推进中</option><option>已兑现</option><option>废弃</option></select></label></div><label>出现 / 揭示计划<textarea data-field="plan" rows="2" placeholder="在哪个场景出现？何时、如何揭示？"></textarea></label><label>合理性检查<textarea data-field="check" rows="2" placeholder="读者回看时，是否能看见足够线索？"></textarea></label></article></template>
+  <script src="app.js"></script>
+</body>
+</html>
