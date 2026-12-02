@@ -9,20 +9,23 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><p>LOCAL-FIRST NOVEL SYSTEM</p><h1>小说工作台</h1></div>
+    <div class="brand"><h1>小说工作台</h1></div>
     <nav aria-label="工作区">
-      <button class="nav active" data-view="north" type="button">01 北极星</button>
-      <button class="nav" data-view="people" type="button">02 人物引擎</button>
-      <button class="nav" data-view="structure" type="button">03 结构地图</button>
-      <button class="nav" data-view="scenes" type="button">04 场景引擎</button>
-      <button class="nav" data-view="chapters" type="button">05 章节写作</button>
-      <button class="nav" data-view="tension" type="button">06 悬念账本</button>
-      <button class="nav" data-view="revision" type="button">07 结构检查</button>
+      <button class="nav active" data-view="north" type="button">北极星</button>
+      <button class="nav" data-view="people" type="button">人物引擎</button>
+      <button class="nav" data-view="structure" type="button">结构地图</button>
+      <button class="nav" data-view="scenes" type="button">场景工作区</button>
+      <button class="nav" data-view="tension" type="button">悬念账本</button>
+      <button class="nav" data-view="revision" type="button">结构检查</button>
+      <div class="tool-nav">工具</div><button class="nav" data-view="coach" type="button">问答引导</button>
+      <button class="nav" data-view="resources" type="button">学习资料</button>
+      <button class="nav" data-view="print-preview" type="button">打印预览</button>
     </nav>
     <div class="side-actions">
       <button id="new-project" type="button">新项目</button>
       <button id="save-snapshot" type="button">创建快照</button>
       <button id="restore-snapshot" type="button">恢复快照</button>
+      <button id="export-outline-md" type="button">导出完整大纲 Markdown</button>
       <button id="export-json" type="button">导出 JSON</button>
       <label>导入 JSON<input id="import-json" type="file" accept="application/json"></label>
     </div>
@@ -31,13 +34,15 @@
   <main>
     <header class="project-bar">
       <select id="project-picker" aria-label="当前项目"></select>
+      <button id="delete-project" class="danger" type="button">删除当前项目</button>
       <input id="title" aria-label="作品名" maxlength="80" placeholder="未命名小说">
       <span id="save-state" aria-live="polite">本地保存已启用</span>
       <button id="export-md" class="primary" type="button">导出 Markdown</button>
     </header>
+    <p id="demo-notice" class="demo-notice" hidden>示例解析 · 已出版小说的拆解示范。<span id="demo-difference"></span></p>
 
     <section id="north" class="view active">
-      <div class="heading"><p>01 / DIRECTION</p><h2>北极星</h2><span>先确定故事真正要解决的问题，后续模块只负责把它实现。</span></div>
+      <div class="heading"><h2>北极星</h2><span>先确定故事真正要解决的问题，后续模块只负责把它实现。</span></div>
       <div class="form-grid two">
         <label>一句话前提<textarea data-path="premise" rows="3" placeholder="当……发生时，一个……的主角必须……否则……"></textarea></label>
         <label>高概念<textarea data-path="highConcept" rows="3" placeholder="X 遇见 Y，但有一个麻烦：……"></textarea></label>
@@ -45,49 +50,152 @@
         <label>主题陈述<textarea data-path="theme" rows="3" placeholder="不是“爱”，而是“一个……的人如何学会……”"></textarea></label>
         <label>类型与读者<input data-path="genre" maxlength="120" placeholder="例如：都市悬疑 / 成人读者"></label>
         <label>主视角与时态<input data-path="pov" maxlength="120" placeholder="例如：第三人称限知 / 过去时"></label>
+        <label>一段梗概<textarea data-path="synopsis" rows="4"></textarea></label>
+        <label>进一步展开<textarea data-path="expansion" rows="4" placeholder="在一段梗概上逐步展开。参考 Wavemaker Cards 的雪花法视图。"></textarea></label>
       </div>
       <article class="rule"><strong>设计约束：</strong>每个场景至少应触碰“叙事问题、人物目标、主题”中的一项；否则它可能只是信息，不是剧情。</article>
     </section>
 
     <section id="people" class="view" hidden>
-      <div class="heading action-heading"><div><p>02 / CHARACTER</p><h2>人物引擎</h2><span>欲望推动行动，需求决定变化，恐惧制造阻力。</span></div><button id="add-person" class="primary" type="button">添加人物</button></div>
+      <div class="heading action-heading"><div><h2>人物引擎</h2><span>欲望推动行动，需求决定变化，恐惧制造阻力。</span></div><button id="add-person" class="primary" type="button">添加人物</button></div>
+      <details id="trait-library" class="workbench-panel">
+        <summary>特质库 <span id="trait-count"></span></summary>
+        <p class="source-note">名称参考《人物设定创意宝库》的作者公开索引。释义和行为提示为本地版新写。</p>
+        <div class="view-controls">
+          <label>搜索特质<input id="trait-query" type="search" placeholder="输入中文或英文"></label>
+          <label>类别<select id="trait-filter"><option value="">全部</option><option value="positiveTraits">积极</option><option value="negativeTraits">消极</option></select></label>
+          <label>添加到人物<select id="trait-person"></select></label>
+        </div>
+        <div id="trait-results" class="trait-results"></div>
+      </details>
       <div id="people-list" class="card-grid"></div><p id="no-people" class="empty">先添加主角，再添加能迫使他做选择的人。</p>
     </section>
 
     <section id="structure" class="view" hidden>
-      <div class="heading"><p>03 / STORY MAP</p><h2>结构地图</h2><span>15 节拍负责事件时间线；故事圈只检查主角如何改变。两者不强制逐点对应。</span></div>
-      <div class="act-legend"><span>第一幕：建立与越界</span><span>第二幕：试探、反转、坠落</span><span>第三幕：选择与新常态</span></div>
-      <div id="beats" class="beat-grid"></div>
-      <h3>主角故事圈</h3><div id="circle" class="circle-grid"></div>
+      <div class="heading"><h2>结构地图</h2><span>这里是不同倍率的镜头：它们检查不同问题，不要求互相一一对应，更不要求全部填满。</span></div>
+      <article class="rule"><strong>使用方式：</strong>只有一个灵感时先搭七点；想看主角是否改变时看故事圈；想追问“为什么非得发生”时用 Truby；最后再用 15 节拍检查整本书的节奏。卡住时记录事实或暂定项，不要为凑模型硬补事件。</article>
+      <section class="method-section">
+        <div class="method-heading"><h3>七点结构</h3><p>Dan Wells（丹·威尔斯）的七点结构法。从结局倒推关键转折。</p></div>
+        <div id="seven-points" class="method-grid"></div>
+      </section>
+      <section class="method-section">
+        <div class="method-heading"><h3>Truby 7 步</h3><p>检查人物、对手、计划和主题是否是同一条因果链的不同侧面。</p></div>
+        <div id="truby-steps" class="method-grid"></div>
+      </section>
+      <section class="method-section">
+        <div class="method-heading"><h3>主角故事圈 / 变化镜头</h3><p>检查这个故事里主角发生了什么变化，或有意识地坚持了什么。</p></div>
+        <div id="circle" class="circle-grid"></div>
+      </section>
+      <section class="method-section">
+        <div class="method-heading"><h3>15 节拍 / 节奏镜头</h3><p>参考《救猫咪》的节拍顺序。百分比是约略的体检坐标。</p></div>
+        <div class="act-legend"><span>第一幕：建立与越界</span><span>第二幕：试探、反转、坠落</span><span>第三幕：选择与新常态</span></div>
+        <div id="beats" class="beat-grid"></div>
+      </section>
     </section>
 
     <section id="scenes" class="view" hidden>
-      <div class="heading action-heading"><div><p>04 / SCENE ENGINE</p><h2>场景引擎</h2><span>行动：目标→冲突→灾难；消化：反应→困境→决定。</span></div><button id="add-scene" class="primary" type="button">添加场景</button></div>
-      <div id="scene-list" class="scene-list"></div><p id="no-scenes" class="empty">每个场景都应让局面产生不可忽略的变化。</p>
-    </section>
-
-    <section id="chapters" class="view" hidden>
-      <div class="heading action-heading"><div><p>05 / DRAFT</p><h2>章节写作</h2><span>把场景挂到章节，再在同一处完成提纲与正文草稿。</span></div><button id="add-chapter" class="primary" type="button">添加章节</button></div>
-      <div id="chapter-list" class="chapter-list"></div><p id="no-chapters" class="empty">先建立章节；场景可以随后关联到对应章节。</p>
+      <div class="heading action-heading"><div><h2>场景工作区</h2></div><button id="add-scene" class="primary" type="button">添加场景</button></div>
+      <div class="view-tabs" id="scene-tabs" aria-label="场景视图">
+        <button data-tab="detail" type="button">详细卡片</button><button data-tab="outline" type="button">大纲总览</button><button data-tab="grid" type="button">网格总览</button><button data-tab="board" type="button">场景板</button><button data-tab="canvas" type="button">故事画布</button>
+      </div>
+      <div id="scene-list" class="scene-list"></div>
+      <div id="scene-alternate"></div>
+      <p id="no-scenes" class="empty">还没有场景。可以先添加一张卡，记下这一场改变了什么。</p>
     </section>
 
     <section id="tension" class="view" hidden>
-      <div class="heading action-heading"><div><p>06 / TENSION LEDGER</p><h2>悬念账本</h2><span>可选但建议使用：问题、伏笔、误导与揭示必须有去处。</span></div><button id="add-thread" class="primary" type="button">添加线索</button></div>
+      <div class="heading action-heading"><div><h2>悬念账本</h2><span>可选但建议使用：问题、伏笔、误导与揭示必须有去处。</span></div><button id="add-thread" class="primary" type="button">添加线索</button></div>
+      <div class="view-tabs" id="thread-tabs" aria-label="线索视图"><button data-tab="list" type="button">列表</button><button data-tab="board" type="button">看板</button></div>
+      <div id="thread-board" hidden></div>
       <div id="thread-list" class="card-grid"></div><p id="no-threads" class="empty">先从一个“读者想知道但还不知道”的问题开始。</p>
     </section>
 
     <section id="revision" class="view" hidden>
-      <div class="heading"><p>07 / VALIDATION</p><h2>结构检查与修订</h2><span>自动发现缺口，再由你判断它是否真是问题。</span></div>
+      <div class="heading"><h2>结构检查与修订</h2><span>自动发现缺口，再由你判断它是否真是问题。</span></div>
+      <div id="revision-charge"></div><h3>自动检查</h3>
       <div id="validation-list" class="validation-list"></div>
-      <div class="check-grid" id="revision-list"></div>
+      <h3>修订清单</h3><div class="check-grid" id="revision-list"></div>
       <article class="rule"><strong>3X 收束：</strong>列出全部线索 → 验证每条线索的合理兑现 → 优化兑现方式是否足以满足读者。</article>
+    </section>
+
+    <section id="coach" class="view" hidden>
+      <div class="heading"><h2>问答引导</h2><span>按当前项目逐题梳理。你可以追问自己的答案，再勾选确认要写入的字段。</span></div>
+      <p class="source-note">离线规则版。问题由本机按字段选择，回答保留你的原句。</p>
+      <div id="coach-body" class="workbench-panel"></div>
+    </section>
+
+    <section id="resources" class="view" hidden>
+      <div class="heading"><h2>学习资料</h2><span>按当前创作阶段选择一份教程阅读。</span></div>
+      <details class="workbench-panel" open><summary>从哪里开始</summary><p>先写一句话前提和核心叙事问题，再写主角的 Want 和 Need。用结构地图检查一个你当前关心的问题，随后用场景卡记录具体行动和变化。</p></details>
+      <details class="workbench-panel"><summary>四个结构镜头</summary><p>七点结构看转折，Truby 7 步看人物与对手的因果，故事圈看主角变化，15 节拍看节奏。可按需要选用。</p></details>
+      <details class="workbench-panel"><summary>场景大纲：六步法</summary><ol><li>给场景一个能快速辨认的标题。</li><li>确定读者在哪一场读到它。</li><li>写下出场人物和时间地点。</li><li>写出人物此刻的目标。</li><li>写清阻力、结果与本场变化。</li><li>追问人物接下来决定做什么，再回看相邻场景能否接上。</li></ol></details>
+      <details class="workbench-panel"><summary>场景与后续</summary><p>行动场景写目标、冲突和新局面。后续写反应、两难和决定。人物的决定可以成为下一场的目标。</p></details>
+      <details class="workbench-panel"><summary>人设特质怎么用</summary><p>选 2–3 个积极特质，尽量分散在成就、身份、互动、道德等方面。选 1–2 个消极特质，其中一个可标为致命缺陷，并核对它与 Need 的关系。用动作、选择和代价呈现它们。</p></details>
+      <details class="workbench-panel"><summary>借鉴来源</summary><ul>
+        <li><a href="https://github.com/wavemakercards/wavemaker-v4" target="_blank" rel="noopener">Wavemaker Cards v4</a>（MIT）· 渐进展开、人物场景网格和卡片搜索。</li>
+        <li><a href="https://github.com/vkbo/novelWriter" target="_blank" rel="noopener">novelWriter</a>（GPLv3）· 参考纯文本和 Markdown 导出理念。</li>
+        <li><a href="https://www.novalist.eu/" target="_blank" rel="noopener">Novalist</a> · 交接资料标注为 MIT，参考命名快照。</li>
+        <li><a href="https://beatlume.up.railway.app" target="_blank" rel="noopener">BeatLume</a> · 参考张力曲线的呈现。</li>
+        <li><a href="https://github.com/hzhang092/novel-agent" target="_blank" rel="noopener">NovelForge / novel-agent</a> · 交接资料标注为 MIT，参考单一来源组织。</li>
+        <li><a href="https://styleoptimizer.app/en/blog/scene-outline" target="_blank" rel="noopener">Style Optimizer《Scene Outline》</a> · 参考场景总览、本场变化、缺席和双时间线。</li>
+        <li><a href="https://shopwritershelpingwriters.net/pages/list-of-character-boxed-set-traits" target="_blank" rel="noopener">Ackerman 与 Puglisi 的特质索引</a> · 名称、积极与消极分类，提示为本地版新写。</li>
+        <li><a href="https://writingexcuses.com/writing-excuses-7-41-seven-point-story-structure/" target="_blank" rel="noopener">Dan Wells 七点结构</a> · 从结局倒推转折。</li>
+        <li><a href="https://savethecat.com/how-to-write-a-screenplay" target="_blank" rel="noopener">Save the Cat! 节拍表</a> · 15 个节拍与大致位置。</li>
+        <li>Plottr · 参考卡片泳道与画布的交互形式。</li>
+      </ul></details>
+      <div class="resource-list">
+        <a class="resource-link" href="output/pdf/小说工作台新手教学指南.pdf" target="_blank" rel="noopener"><strong>入门：小说工作台新手教学指南</strong><span>适用：第一次使用工作台，想从灵感开始建立项目时。</span></a>
+        <a class="resource-link" href="output/pdf/小说工作台公式详解.pdf" target="_blank" rel="noopener"><strong>结构公式：小说工作台公式详解</strong><span>适用：搭建故事骨架、节拍与因果链时。</span></a>
+        <a class="resource-link" href="output/pdf/从灵感到影视化小说创作指南.pdf" target="_blank" rel="noopener"><strong>影视化创作：从灵感到影视化小说创作指南</strong><span>适用：把小说构思转化为更具画面感和影视节奏的创作时。</span></a>
+      </div>
+    </section>
+
+    <section id="print-preview" class="view" hidden>
+      <div class="heading action-heading"><div><h2>打印版本预览</h2><span>低频参考与高频剧情分开，便于双面对照。</span></div><button id="print-page" class="primary" type="button">打印 / 保存 PDF</button></div>
+      <p class="print-note">使用 A4 横向。故事方向、结构地图和场景分段打印，内容较多时会自动续页。双面打印的翻转方向可在浏览器预览里确认。</p>
+      <article id="print-reference-sheet" class="print-sheet print-sheet-reference">
+        <header class="print-sheet-head"><div><p>小说工作台 / 第 1 页正面：低频参考</p><h2 id="print-title">未命名小说</h2></div><p id="print-meta"></p></header>
+        <section class="print-section print-section-compact"><h3>故事方向</h3><div id="print-story-core" class="print-field-grid print-field-grid-compact"></div></section>
+        <section class="print-section"><h3>人物引擎</h3><div id="print-people" class="print-person-list"></div></section>
+        <section class="print-section"><h3>悬念账本</h3><ol id="print-threads" class="print-list print-thread-list"></ol></section>
+      </article>
+      <article id="print-plot-sheet" class="print-sheet print-sheet-plot">
+        <header class="print-sheet-head"><div><p>小说工作台 / 第 1 页反面：结构地图</p><h2 id="print-structure-title">未命名小说</h2></div><p>低频查看 / 创作前校准</p></header>
+        <section class="print-section"><h3>结构地图</h3><div class="print-structure-rows"><section><h4>七点结构</h4><ol id="print-seven-points" class="print-list print-inline-list"></ol></section><section><h4>Truby 7 步</h4><ol id="print-truby" class="print-list print-inline-list"></ol></section><section><h4>主角故事圈</h4><ol id="print-circle" class="print-list print-inline-list"></ol></section><section><h4>15 节拍</h4><ol id="print-beats" class="print-list print-inline-list"></ol></section></div></section>
+      </article>
+      <article id="print-scenes-front-sheet" class="print-sheet print-sheet-scenes">
+        <header class="print-sheet-head"><div><p>小说工作台 / 第 2 页正面：场景推进</p><h2 id="print-scenes-front-title">未命名小说</h2></div><p>按场景顺序 / 上半部分</p></header>
+        <section class="print-section"><h3>场景推进</h3><div id="print-scenes-front" class="print-scene-list"></div></section>
+      </article>
+      <article id="print-scenes-back-sheet" class="print-sheet print-sheet-scenes">
+        <header class="print-sheet-head"><div><p>小说工作台 / 第 2 页反面：场景推进</p><h2 id="print-scenes-back-title">未命名小说</h2></div><p>按场景顺序 / 下半部分</p></header>
+        <section class="print-section"><h3>场景推进</h3><div id="print-scenes-back" class="print-scene-list"></div></section>
+      </article>
     </section>
   </main>
 
-  <template id="person-template"><article class="card person-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>姓名 / 角色<input data-field="name" maxlength="70" placeholder="例如：林澈 / 主角"></label><label>动机与愿望<textarea data-field="want" rows="2" placeholder="他为什么在乎？表面上想得到什么？"></textarea></label><label>内在需求与缺陷<textarea data-field="need" rows="2" placeholder="他真正需要学会什么？什么缺陷妨碍他？"></textarea></label><label>恐惧与压力<textarea data-field="fear" rows="2" placeholder="失去什么最可怕？谁会逼迫他？"></textarea></label><label>与主角的张力<textarea data-field="relation" rows="2" placeholder="盟友、镜像、对手、诱惑或阻力？"></textarea></label></article></template>
-  <template id="scene-template"><article class="scene-card"><div class="card-head"><span class="ordinal"></span><span class="card-actions"><button class="move-up" type="button">上移</button><button class="move-down" type="button">下移</button><button class="remove" type="button">删除</button></span></div><label>场景标题<input data-field="title" maxlength="90" placeholder="例如：雨夜里的交换"></label><div class="compact-grid"><label>章节<select data-field="chapter"></select></label><label>对应节拍<select data-field="beat"></select></label><label>故事圈<select data-field="circle"></select></label><label>电荷<select data-field="charge"><option value="">未标注</option><option value="+">正向：得到 / 靠近 / 希望</option><option value="-">负向：失去 / 疏离 / 危机</option></select></label></div><div class="scene-columns"><label>目标<textarea data-field="goal" rows="2"></textarea></label><label>冲突<textarea data-field="conflict" rows="2"></textarea></label><label>灾难 / 新局面<textarea data-field="disaster" rows="2"></textarea></label><label>反应 / 困境<textarea data-field="reaction" rows="2"></textarea></label><label>决定 / 下一个目标<textarea data-field="decision" rows="2"></textarea></label><label>章节尾钩<textarea data-field="hook" rows="2" placeholder="留给读者的未解问题"></textarea></label><label>出场人物<textarea data-field="characters" rows="2" placeholder="人物名，用逗号分隔"></textarea></label><label>时间 / 地点<textarea data-field="setting" rows="2" placeholder="例如：第 3 天 / 港口仓库"></textarea></label></div></article></template>
-  <template id="chapter-template"><article class="chapter-card"><div class="card-head"><span class="ordinal"></span><span class="card-actions"><button class="move-up" type="button">上移</button><button class="move-down" type="button">下移</button><button class="remove" type="button">删除</button></span></div><label>章节标题<input data-field="title" maxlength="90" placeholder="例如：第一章　雾港"></label><div class="compact-grid"><label>目标字数<input data-field="target" type="number" min="0" placeholder="3000"></label><label>当前字数<span class="word-count">0</span></label></div><label>章节目的<textarea data-field="purpose" rows="2" placeholder="这一章要改变什么、推进什么？"></textarea></label><label>正文草稿<textarea data-field="body" rows="12" placeholder="在这里开始写正文。"></textarea></label><p class="chapter-scenes"></p></article></template>
-  <template id="thread-template"><article class="card thread-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>线索 / 问题<textarea data-field="question" rows="2" placeholder="读者此刻想知道什么？"></textarea></label><div class="compact-grid"><label>类型<select data-field="type"><option>叙事问题</option><option>伏笔</option><option>误导</option><option>转折</option><option>逆转</option><option>高危时刻</option></select></label><label>状态<select data-field="status"><option>已埋设</option><option>推进中</option><option>已兑现</option><option>废弃</option></select></label></div><label>出现 / 揭示计划<textarea data-field="plan" rows="2" placeholder="在哪个场景出现？何时、如何揭示？"></textarea></label><label>合理性检查<textarea data-field="check" rows="2" placeholder="读者回看时，是否能看见足够线索？"></textarea></label></article></template>
+  <template id="person-template"><article class="card person-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>姓名 / 角色<input data-field="name" maxlength="70" placeholder="例如：林澈 / 主角"></label><label>Want · 表面欲望<textarea data-field="want" rows="2" placeholder="他为什么在乎？表面上想得到什么？"></textarea></label><label>Need · 内在需求<textarea data-field="need" rows="2" placeholder="他真正需要学会什么？什么缺陷妨碍他？"></textarea></label><p class="need-hint" hidden></p><label>恐惧与压力<textarea data-field="fear" rows="2" placeholder="失去什么最可怕？谁会逼迫他？"></textarea></label><div class="person-traits"></div><label>与主角的张力<textarea data-field="relation" rows="2" placeholder="盟友、镜像、对手、诱惑或阻力？"></textarea></label></article></template>
+  <template id="scene-template">
+    <article class="scene-card">
+      <div class="card-head"><span class="ordinal"></span><span class="card-actions"><button class="move-up" type="button">上移</button><button class="move-down" type="button">下移</button><button class="remove" type="button">删除</button></span></div>
+      <label>场景标题<input data-field="title" maxlength="90" placeholder="例如：雨夜里的交换"></label>
+      <label>一句话梗概<textarea data-field="synopsis" rows="2"></textarea></label>
+      <div class="compact-grid scene-meta"><label>对应节拍<select data-field="beat"></select></label><label>故事圈<select data-field="circle"></select></label><label>电荷<select data-field="charge"><option value="">未标注</option><option value="+">正向：得到 / 靠近 / 希望</option><option value="-">负向：失去 / 疏离 / 危机</option></select></label><label>单位类型<select data-field="mode"><option value="">未标注（沿用旧项目）</option><option value="scene">Scene：目标→冲突→结果</option><option value="sequel">Sequel：反应→困境→决定</option><option value="hybrid">场景 + 续场</option></select></label></div>
+      <div class="scene-flow-grid">
+        <section class="scene-flow"><h3>Scene / 行动</h3><div class="scene-columns"><label>目标<textarea data-field="goal" rows="2" placeholder="此刻想得到什么？"></textarea></label><label>冲突<textarea data-field="conflict" rows="2" placeholder="什么力量让他得不到？"></textarea></label><label>灾难 / 新局面<textarea data-field="disaster" rows="2" placeholder="结果如何改变局面？"></textarea></label></div></section>
+        <section class="scene-flow"><h3>Sequel / 消化</h3><div class="scene-columns"><label>反应<textarea data-field="reaction" rows="2" placeholder="他先感受到或做出什么反射？"></textarea></label><label>困境 / 两难<textarea data-field="dilemma" rows="2" placeholder="哪两个代价都难以接受？"></textarea></label><label>决定 / 下一个目标<textarea data-field="decision" rows="2" placeholder="他决定做什么，因此下一个目标是什么？"></textarea></label></div></section>
+      </div>
+      <div class="scene-columns"><label>场景尾钩<textarea data-field="hook" rows="2" placeholder="留给读者的未解问题"></textarea></label><label>出场人物<textarea data-field="characters" rows="2" placeholder="人物名，用逗号分隔"></textarea></label><label>时间 / 地点<textarea data-field="setting" rows="2" placeholder="例如：第 3 天 / 港口仓库"></textarea></label></div>
+      <div class="compact-grid"><label>本场变化<textarea data-field="change" rows="2"></textarea></label><label>情节线<input data-field="plotline" placeholder="留空为主线"></label><label>故事时间序号<input data-field="storyOrder" inputmode="numeric" placeholder="留空沿用阅读顺序"></label></div>
+      <div class="scene-people-reference"></div>
+      <label>场景正文草稿<textarea data-field="draft" rows="12" placeholder="直接写这个场景的正文；短篇可在一个场景里完成整篇草稿。"></textarea></label>
+      <details class="story-grid"><summary>可选：Story Grid 五戒律</summary><p>用它检查这一个单位有没有发生状态变化；“转折”写在递进复杂化中，不必把每个小场景填成公式。</p><div class="scene-columns story-grid-fields"><label>触发事件<textarea data-field="storyGridInciting" rows="2"></textarea></label><label>递进复杂化 / 转折<textarea data-field="storyGridComplications" rows="2" placeholder="局面怎样升级，哪里发生转折？"></textarea></label><label>危机 / 两难<textarea data-field="storyGridCrisis" rows="2"></textarea></label><label>高潮选择<textarea data-field="storyGridClimax" rows="2"></textarea></label><label>结果 / 新状态<textarea data-field="storyGridResolution" rows="2"></textarea></label><label>价值变化<textarea data-field="storyGridValueShift" rows="2" placeholder="例如：信任：相信 → 怀疑"></textarea></label></div></details>
+    </article>
+  </template>
+  <template id="thread-template"><article class="card thread-card"><div class="card-head"><span class="ordinal"></span><button class="remove" type="button">删除</button></div><label>线索 / 问题<textarea data-field="question" rows="2" placeholder="读者此刻想知道什么？"></textarea></label><div class="compact-grid"><label>类型<select data-field="type"><option>叙事问题</option><option>伏笔</option><option>误导</option><option>转折</option><option>逆转</option><option>高危时刻</option></select></label><label>状态<select data-field="status"><option>已埋设</option><option>推进中</option><option>已兑现</option><option>废弃</option></select></label></div><label>出现 / 揭示计划<textarea data-field="plan" rows="2" placeholder="在哪个场景出现？何时、如何揭示？"></textarea></label><label>合理性检查<textarea data-field="check" rows="2" placeholder="读者回看时，是否能看见足够线索？"></textarea></label><details class="thread-links"><summary>关联场景</summary><div></div></details></article></template>
+  <script src="workbench-traits.js"></script>
+  <script src="workbench-examples.js"></script>
+  <script src="workbench-views.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
